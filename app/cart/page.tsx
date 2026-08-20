@@ -3,17 +3,55 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, MapPin, ShoppingBag, Truck } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { calculateShipping } from '@/services/api';
 import { useCart } from '@/store/useCart';
 
 export default function CartPage() {
+  const router = useRouter();
   const { cart, removeFromCart, updateQuantity, clearCart } = useCart();
   const [cep, setCep] = useState('01000-000');
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const subtotal = useMemo(() => cart.reduce((total, item) => total + item.price * item.quantity, 0), [cart]);
   const shipping = calculateShipping(cep, subtotal);
   const total = subtotal + (shipping.free ? 0 : shipping.fee);
+
+  async function handleCheckout() {
+    if (!cart.length) return;
+
+    setIsCheckingOut(true);
+
+    try {
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cartItems: cart,
+          shipping: shipping.free ? undefined : { fee: shipping.fee, label: shipping.label },
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Erro ao iniciar o checkout.');
+      }
+
+      clearCart();
+      if (data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+
+      router.push(`/success?session_id=${data.id}`);
+    } catch (error) {
+      console.error(error);
+      alert(error instanceof Error ? error.message : 'Não foi possível finalizar a compra.');
+    } finally {
+      setIsCheckingOut(false);
+    }
+  }
 
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 md:px-6">
@@ -121,12 +159,14 @@ export default function CartPage() {
               </div>
             </div>
 
-            <Link
-              href="/"
-              className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-500"
+            <button
+              type="button"
+              onClick={handleCheckout}
+              disabled={!cart.length || isCheckingOut}
+              className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Finalizar compra
-            </Link>
+              {isCheckingOut ? 'Processando...' : 'Finalizar compra'}
+            </button>
           </aside>
         </div>
       </div>

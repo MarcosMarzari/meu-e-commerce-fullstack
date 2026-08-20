@@ -20,6 +20,7 @@ export default function Home() {
 
   const addToCart = useCart((state) => state.addToCart);
   const toggleCart = useCart((state) => state.toggleCart);
+  const cart = useCart((state) => state.cart);
   const isCartOpen = useCart((state) => state.isOpen);
 
   useEffect(() => {
@@ -70,7 +71,7 @@ export default function Home() {
     return sorted;
   }, [products, searchTerm, selectedCategory, sortBy]);
 
-  const subtotal = filteredProducts.reduce((total, product) => total + product.price, 0);
+  const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">

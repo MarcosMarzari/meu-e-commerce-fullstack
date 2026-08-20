@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meu E-Commerce
 
-## Getting Started
+Loja moderna com catálogo de 1000 produtos, busca, carrinho, cálculo de frete por CEP e checkout com Stripe.
 
-First, run the development server:
+## Tecnologias
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+- Zustand
+- Stripe
+
+## Como rodar
+
+1. Instale as dependências:
+
+```bash
+npm install
+```
+
+2. Crie um arquivo `.env.local` com base no `.env.example`:
+
+```bash
+STRIPE_SECRET_KEY=sk_test_sua_chave
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_sua_chave
+```
+
+3. Inicie o projeto:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Abra no navegador:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy no Vercel
 
-## Learn More
+1. Faça push do projeto para o GitHub.
+2. Conecte o repositório no Vercel.
+3. Configure as variáveis de ambiente:
+   - STRIPE_SECRET_KEY
+   - NEXT_PUBLIC_BASE_URL
+   - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+4. Faça o deploy.
 
-To learn more about Next.js, take a look at the following resources:
+## Observação
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+O checkout real usa Stripe. Para funcionar em produção, você precisa configurar sua chave secreta do Stripe e a URL pública correta do projeto.

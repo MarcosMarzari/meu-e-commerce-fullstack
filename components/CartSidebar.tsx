@@ -31,6 +31,12 @@ export function CartSidebar() {
         throw new Error(data.error || 'Erro ao iniciar o checkout.');
       }
 
+      if (data.url) {
+        clearCart();
+        window.location.href = data.url;
+        return;
+      }
+
       clearCart();
       router.push(`/success?session_id=${data.id}`);
     } catch (error) {
